@@ -15,7 +15,13 @@ jobs:
         with:
           gradle-version: "8.9"
       - run: unzip -qo ./*.zip
+      - run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          p = pathlib.Path('FLINT/app/src/main/AndroidManifest.xml')
+          p.write_text(re.sub(r'<service\s+android:name="\.device.*?</service>', '', p.read_text(), flags=re.S))
+          EOF
       - run: gradle -p FLINT :brain:test :app:assembleDebug
-      - run: gh release create build-${{ github.run_number }} FLINT/app/build/outputs/apk/debug/app-debug.apk --title "FLINT APK" --notes "Debug build"
+      - run: gh release create build-${{ github.run_number }} FLINT/app/build/outputs/apk/debug/app-debug.apk --title "FLINT APK" --notes "No accessibility"
         env:
           GH_TOKEN: ${{ github.token }}
